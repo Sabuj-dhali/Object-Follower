@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}Object Follower — Move Towards Motion{% endblock %}</title>
+
+  <!-- Bootstrap CSS (CDN) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+
+  <!-- Internal CSS (per-file requirement) -->
+  <style>
+    /* -----------------------------
+       Theme variables
+       ----------------------------- */
+    :root {
+      --bg: #f6f9fc;
+      --card: #ffffff;
+      --text: #101828;
+      --muted: #6c757d;
+      --accent: #0d6efd;
+      --glass: rgba(255,255,255,0.6);
+      --footer-bg: linear-gradient(180deg, #0b1220 0%, #172033 100%);
+      --nav-grad: linear-gradient(90deg, rgba(13,110,253,0.12), rgba(79,159,255,0.06));
+      --soft-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+      --glow: 0 8px 40px rgba(79,159,255,0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #06080f;
+      --card: #071126;
+      --text: #e6eef8;
+      --muted: #9aa9c7;
+      --accent: #4f9fff;
+      --glass: rgba(20,25,35,0.6);
+      --footer-bg: linear-gradient(180deg, #000814 0%, #03041a 100%);
+      --nav-grad: linear-gradient(90deg, rgba(79,159,255,0.06), rgba(13,110,253,0.03));
+      --soft-shadow: 0 12px 40px rgba(2,6,23,0.45);
+      --glow: 0 12px 60px rgba(79,159,255,0.08);
+    }
+
+    /* -----------------------------
+       Page & fonts
+       ----------------------------- */
+    html, body {
+      height: 100%;
+      background:
+        radial-gradient(900px 400px at 10% 8%, rgba(79,159,255,0.04), transparent),
+        radial-gradient(700px 300px at 90% 92%, rgba(13,110,253,0.03), transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a { text-decoration: none; }
+
+    /* -----------------------------
+       NAVBAR: matching footer look
+       ----------------------------- */
+    .navbar {
+      border-radius: 14px;
+      padding: .9rem 1rem;
+      margin-top: 1rem;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)), var(--nav-grad);
+      box-shadow: var(--soft-shadow);
+      border: 1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Slightly stronger navbar in dark mode */
+    [data-theme="dark"] .navbar {
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .navbar-brand {
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      color: var(--text) !important;
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+    }
+
+    /* toggler style (visible on dark/light) */
+    .navbar-toggler {
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(0,0,0,0.03);
+    }
+    .navbar-toggler-icon {
+      filter: none;
+      background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%23%23%23' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+      background-size: 18px 18px;
+    }
+    /* color correction for dark theme (navbar toggler icon) */
+    [data-theme="dark"] .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml;charset=utf8,%3Csvg viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-miterlimit='10' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+    }
+
+    /* Nav links */
+    .nav-link {
+      color: var(--muted) !important;
+      font-weight: 600;
+      padding: .35rem .6rem;
+      border-radius: 8px;
+      transition: all .18s ease;
+    }
+    .nav-link:hover {
+      color: var(--accent) !important;
+      transform: translateY(-2px);
+      background: rgba(255,255,255,0.02);
+    }
+    .nav-link.active {
+      color: var(--accent) !important;
+      background: rgba(79,159,255,0.06);
+      box-shadow: var(--glow);
+    }
+
+    /* -----------------------------
+       GLASS + CARD defaults (global)
+       Adds glow/shadow so things aren't flat white
+       ----------------------------- */
+    .glass {
+      background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.04);
+      box-shadow: var(--soft-shadow);
+    }
+
+    /* Generic card styling to make everything pop */
+    .card, .card .card-body, .stream-card, .feature-card, .contact-card, .about-card {
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid rgba(0,0,0,0.04);
+      box-shadow: var(--soft-shadow);
+    }
+
+    /* Slight elevation on hover for interactive surfaces */
+    .card:hover, .feature-card:hover, .rec-card:hover {
+      transform: translateY(-6px);
+      transition: transform .22s ease, box-shadow .22s ease;
+      box-shadow: 0 18px 60px rgba(2,6,23,0.12);
+    }
+
+    /* make inputs and selects subtly elevated */
+    .form-control, .form-select {
+      border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(2,6,23,0.04) inset;
+      border: 1px solid rgba(0,0,0,0.06);
+    }
+
+    /* Buttons */
+    .btn {
+      border-radius: 12px;
+      font-weight: 700;
+      box-shadow: 0 6px 22px rgba(2,6,23,0.04);
+    }
+    .btn-primary {
+      background-image: linear-gradient(90deg, var(--accent), #4f9fff);
+      border: none;
+    }
+    .btn-outline-primary {
+      border-radius: 10px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3.2rem 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero .badge {
+      letter-spacing: 0.4px;
+    }
+
+    /* Cards */
+    .feature-card {
+      transition: transform .28s cubic-bezier(.2,.8,.2,1), box-shadow .28s;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      background: var(--footer-bg);
+      color: #e6eef8;
+      padding: 2.2rem 0;
+      margin-top: 4rem;
+      border-radius: 12px;
+      box-shadow: 0 -12px 40px rgba(2,6,23,0.18);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+    .footer-brand {
+      font-weight: 700;
+      letter-spacing: -0.6px;
+    }
+
+    /* Floating camera action button */
+    .cam-fab {
+      position: fixed;
+      right: 20px;
+      bottom: 84px;
+      z-index: 1100;
+      border-radius: 999px;
+      padding: 12px 14px;
+      box-shadow: 0 6px 30px rgba(2,6,23,0.2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .cam-fab .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+      margin-left: 8px;
+      box-shadow: 0 0 10px rgba(79,159,255,0.7);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(.9); opacity: .95 }
+      70% { transform: scale(1.25); opacity: .35 }
+      100% { transform: scale(.9); opacity: .95 }
+    }
+
+    /* Responsive tweaks */
+    @media (max-width: 768px) {
+      .hero { padding: 2rem 0; }
+      .cam-fab { bottom: 70px; right: 14px; }
+    }
+
+    /* Smooth reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* small helper */
+    .muted { color: var(--muted) }
+    .accent { color: var(--accent) }
+
+    /* utility tweaks for image thumbnails, stream preview */
+    .recording-thumb, .stream-preview, .about-img, .home-carousel img {
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(2,6,23,0.06);
+    }
+
+    /* ensure container separates from nav visually */
+    main.container {
+      margin-top: 1.25rem;
+      padding-bottom: 2rem;
+    }
+  </style>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light py-3">
+    <div class="container">
+      <a class="navbar-brand" href="{{ url_for('index') }}">
+        <img src="{{ url_for('static', filename='images/favicon.png') }}" alt="logo" width="36" height="36" class="me-2 rounded"> ObjectFollower
+      </a>
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('about') }}">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('contact') }}">Contact</a></li>
+          <li class="nav-item ms-3">
+            <!-- Dark/Light Toggle -->
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="themeToggle" role="switch" aria-label="Toggle theme">
+              <label class="form-check-label muted" for="themeToggle">Dark</label>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENT -->
+  <main class="container my-5">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Floating Camera Action Button -->
+  <div class="cam-fab glass p-2" id="cameraFab" title="Open Dashboard" onclick="location.href='{{ url_for('dashboard') }}'">
+    <div class="d-flex align-items-center">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" class="me-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M3 7a2 2 0 0 1 2-2h2l1.2-1.5A1 1 0 0 1 9.8 3h4.4a1 1 0 0 1 .8.5L16 5h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <strong style="font-size:14px">Dashboard</strong>
+      <span class="dot"></span>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="site-footer mt-auto">
+    <div class="container">
+      <div class="row gy-4 align-items-center">
+        <div class="col-md-6">
+          <div class="footer-brand">ObjectFollower</div>
+          <p class="muted mb-0">Move towards motion — object tracking demos, robotics playgrounds and learning resources.</p>
+        </div>
+
+        <div class="col-md-3">
+          <h6 class="mb-2">Quick Links</h6>
+          <ul class="list-unstyled">
+            <li><a class="text-decoration-none muted" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a class="text-decoration-none muted" href="{{ url_for('about') }}">About</a></li>
+            <li><a class="text-decoration-none muted" href="{{ url_for('contact') }}">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="col-md-3 text-md-end">
+          <small class="muted d-block">Made with ❤️ for learning & prototyping</small>
+          <small class="muted">© {{ current_year if current_year is defined else "" }} ObjectFollower</small>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bootstrap JS (CDN) + dependencies -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Main JS (static) -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+  <!-- Inline scripts for theme + reveal animation -->
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const toggle = document.getElementById('themeToggle');
+
+      // initialize theme from localStorage or system preference
+      const saved = localStorage.getItem('site-theme');
+      if (saved) {
+        html.setAttribute('data-theme', saved);
+        toggle.checked = saved === 'dark';
+      } else {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        html.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+        toggle.checked = prefersDark;
+      }
+
+      function setTheme(isDark) {
+        html.setAttribute('data-theme', isDark ? 'dark' : 'light');
+        localStorage.setItem('site-theme', isDark ? 'dark' : 'light');
+      }
+
+      toggle.addEventListener('change', (e) => setTheme(e.target.checked));
+
+      // simple reveal on scroll
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) entry.target.classList.add('visible');
+        });
+      }, { threshold: 0.12 });
+
+      document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    })();
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

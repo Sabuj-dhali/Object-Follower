@@ -1,0 +1,410 @@
+{% extends "base.html" %}
+{% block title %}Home — Object Follower{% endblock %}
+
+{% block content %}
+
+<style>
+  /* ---------------- Hero ---------------- */
+  .hero-section {
+    padding: 4.2rem 0 2.2rem;
+    position: relative;
+  }
+
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1fr 460px;
+    gap: 2rem;
+    align-items: center;
+  }
+
+  @media (max-width: 992px) {
+    .hero-inner { grid-template-columns: 1fr; }
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.04;
+    letter-spacing: -0.6px;
+  }
+
+  .hero-subtitle {
+    color: var(--muted);
+    margin-top: .6rem;
+    max-width: 760px;
+    font-size: 1.05rem;
+  }
+
+  .hero-actions { margin-top: 1.25rem; display:flex; gap:.8rem; flex-wrap:wrap; }
+
+  .hero-card {
+    border-radius: 16px;
+    padding: 1.25rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 28px 70px rgba(2,6,23,0.06);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  .hero-preview {
+    border-radius: 12px;
+    overflow: hidden;
+    display:block;
+    width:100%;
+    height: 320px;
+    object-fit:cover;
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 26px 60px rgba(2,6,23,0.07);
+  }
+
+  /* glowing statistic chips */
+  .stat-chip {
+    background: linear-gradient(90deg, rgba(79,159,255,0.08), rgba(13,110,253,0.04));
+    padding: .7rem 1rem;
+    border-radius: 12px;
+    display:inline-flex;
+    gap:.6rem;
+    align-items:center;
+    font-weight:700;
+    color:var(--text);
+    box-shadow: 0 12px 40px rgba(79,159,255,0.04);
+  }
+
+  /* ---------------- Features ---------------- */
+  .feature-grid {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 1.1rem;
+  }
+  @media (max-width: 992px) { .feature-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 576px) { .feature-grid { grid-template-columns: 1fr; } }
+
+  .feature-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 1.4rem;
+    transition: transform .26s ease, box-shadow .26s ease;
+    border: 1px solid rgba(0,0,0,0.04);
+  }
+  .feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 28px 80px rgba(2,6,23,0.12);
+  }
+
+  .feature-icon {
+    width:56px;
+    height:56px;
+    border-radius:12px;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.35rem;
+    color:var(--accent);
+    background: linear-gradient(180deg, rgba(79,159,255,0.06), rgba(13,110,253,0.03));
+    box-shadow: 0 8px 30px rgba(79,159,255,0.04);
+    margin-bottom:.9rem;
+  }
+
+  .feature-title { font-weight:800; margin-bottom:.35rem; }
+  .feature-desc { color:var(--muted); font-size:.95rem; }
+
+  /* ---------------- Use cases ---------------- */
+  .usecase-row { margin-top: 1.6rem; display:flex; gap:1rem; flex-wrap:wrap; }
+  .usecase {
+    flex:1;
+    min-width: 220px;
+    border-radius: 12px;
+    padding: 1rem;
+    background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 14px 40px rgba(2,6,23,0.04);
+  }
+  .usecase h6 { margin-bottom:.4rem; font-weight:800; }
+  .usecase p { color:var(--muted); margin:0; }
+
+  /* ---------------- Testimonials ---------------- */
+  .testimonials {
+    margin-top: 2rem;
+    border-radius: 12px;
+    padding: 1rem;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 20px 60px rgba(2,6,23,0.06);
+  }
+
+  .testimonial {
+    padding:1rem;
+  }
+  .testimonial .author { font-weight:800; }
+  .testimonial .role { color:var(--muted); font-size:.9rem; }
+
+  /* ---------------- FAQ ---------------- */
+  .faq-section { margin-top: 2rem; }
+  .accordion-button { border-radius: 10px; }
+  .accordion-item { border-radius: 12px; overflow: hidden; margin-bottom:.6rem; border: 1px solid rgba(0,0,0,0.04); }
+  .accordion-button::after {
+    transition: transform .22s ease;
+  }
+  .accordion-button.collapsed::after { transform: rotate(0deg); }
+  .accordion-button:not(.collapsed)::after { transform: rotate(180deg); }
+
+  /* ---------------- CTA ---------------- */
+  .final-cta {
+    margin-top: 2.4rem;
+    border-radius: 16px;
+    padding: 1.6rem;
+    display:flex;
+    align-items:center;
+    gap:1rem;
+    background: linear-gradient(90deg, rgba(79,159,255,0.10), rgba(13,110,253,0.06));
+    border: 1px solid rgba(0,0,0,0.04);
+    box-shadow: 0 22px 70px rgba(2,6,23,0.06);
+  }
+  .final-cta h4 { margin:0; font-weight:900; }
+  .final-cta p { margin:0; color:var(--muted); }
+
+  /* small helpers */
+  .muted { color:var(--muted); }
+  .accent { color:var(--accent); }
+</style>
+
+<!-- ========== HERO ========== -->
+<section class="hero-section reveal">
+  <div class="hero-inner">
+    <div>
+      <div class="mb-2">
+        <span class="stat-chip">Live • Low latency</span>
+      </div>
+
+      <h1 class="hero-title">Object Follower — <span class="accent" id="cycleText">Real-time Tracking</span></h1>
+
+      <p class="hero-subtitle">
+        Detect motion, auto-lock onto moving objects and follow them with a smart tracker. Built with <strong>OpenCV</strong>,
+        a lightweight detector and a beautiful Flask dashboard — perfect for robotics demos, surveillance prototypes and learning.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn cta-btn btn-lg" href="{{ url_for('dashboard') }}">🚀 Open Dashboard</a>
+        <a class="btn btn-outline-secondary btn-lg" href="#features">Explore Features</a>
+        <a class="btn btn-outline-primary btn-lg" href="{{ url_for('contact') }}">Contact</a>
+      </div>
+
+      <!-- quick stats -->
+      <div class="d-flex gap-3 mt-3 flex-wrap">
+        <div class="hero-card">
+          <div class="small-muted">Tracker</div>
+          <div class="fw-bold">CSRT / KCF</div>
+        </div>
+        <div class="hero-card">
+          <div class="small-muted">Detection</div>
+          <div class="fw-bold">MobileNet-SSD (optional)</div>
+        </div>
+        <div class="hero-card">
+          <div class="small-muted">Saved captures</div>
+          <div class="fw-bold">Snapshots & recordings</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-card text-center">
+      <img src="{{ url_for('static', filename='images/hero-1.jpg') }}" alt="preview" class="hero-preview mb-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="small-muted">Demo Mode</div>
+          <div class="fw-bold">Live preview & tracking overlay</div>
+        </div>
+        <div class="text-end">
+          <div class="small-muted">Status</div>
+          <div class="fw-bold accent">Ready</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FEATURES ========== -->
+<section id="features" class="my-5 reveal">
+  <h3 class="fw-bold text-center mb-3">Powerful features — built for learning & demos</h3>
+
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🎯</div>
+      <div class="feature-title">Motion-first detection</div>
+      <div class="feature-desc">Fast MOG2 background subtraction identifies moving objects before tracking.</div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🎥</div>
+      <div class="feature-title">Robust trackers</div>
+      <div class="feature-desc">Choose CSRT for accuracy or KCF for speed; switch on the fly.</div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🧭</div>
+      <div class="feature-title">Auto re-lock</div>
+      <div class="feature-desc">If tracking is lost, the system returns to detection and re-initializes automatically.</div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🖼️</div>
+      <div class="feature-title">Snapshots & recordings</div>
+      <div class="feature-desc">Save snapshots; view, download and delete recordings from the dashboard.</div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">🔎</div>
+      <div class="feature-title">Labeled detections</div>
+      <div class="feature-desc">Optional object labelling (person, bottle, car...) to clarify what is being tracked.</div>
+    </div>
+
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <div class="feature-title">Lightweight & local</div>
+      <div class="feature-desc">Runs locally with minimal dependencies — ideal for offline demos and labs.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== USE CASES ========== -->
+<section class="my-5 reveal">
+  <h4 class="fw-bold text-center mb-3">Use cases</h4>
+
+  <div class="usecase-row">
+    <div class="usecase">
+      <h6>Beginner Robotics</h6>
+      <p class="muted">Teach simple perception & control loops by connecting the tracker output to robot movement (simulation or hardware).</p>
+    </div>
+
+    <div class="usecase">
+      <h6>Pet monitoring</h6>
+      <p class="muted">Detect activity and automatically follow pets within the frame for pet cams and behavior logging.</p>
+    </div>
+
+    <div class="usecase">
+      <h6>Learning & demos</h6>
+      <p class="muted">A hands-on tool for explaining motion detection, trackers, and CV pipelines in workshops and classes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TESTIMONIALS ========== -->
+<section class="my-5 reveal">
+  <h4 class="fw-bold text-center mb-3">Feedback from early users</h4>
+
+  <div id="testimonialsCarousel" class="carousel slide testimonials" data-bs-ride="carousel">
+    <div class="carousel-inner p-3">
+      <div class="carousel-item active testimonial">
+        <p class="mb-2">"Amazing for quick demos — setup was straightforward and it followed motion reliably. Great teaching tool."</p>
+        <div class="author">Amit Roy <span class="role">• Robotics student</span></div>
+      </div>
+      <div class="carousel-item testimonial">
+        <p class="mb-2">"The labeled detections made it very clear during the presentation which object the tracker was focusing on."</p>
+        <div class="author">Priya Singh <span class="role">• CS Instructor</span></div>
+      </div>
+      <div class="carousel-item testimonial">
+        <p class="mb-2">"Nice UI and lightweight; runs on my laptop without any GPU — perfect for classroom use."</p>
+        <div class="author">Rahul Patel <span class="role">• Maker</span></div>
+      </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#testimonialsCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+
+    <button class="carousel-control-next" type="button" data-bs-target="#testimonialsCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section class="my-5 reveal">
+  <h4 class="fw-bold text-center mb-3">FAQ</h4>
+
+  <div class="accordion faq-section" id="faqAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeadingOne">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqOne" aria-expanded="false" aria-controls="faqOne">
+          How does the tracker choose which object to follow?
+        </button>
+      </h2>
+      <div id="faqOne" class="accordion-collapse collapse" aria-labelledby="faqHeadingOne" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          The app first detects motion (largest moving contour). When motion is found it initializes a tracker on that region. If a labeled detection overlaps the motion area (e.g. a person), the label is shown for clarity.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeadingTwo">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqTwo" aria-expanded="false" aria-controls="faqTwo">
+          Does it work without internet or GPU?
+        </button>
+      </h2>
+      <div id="faqTwo" class="accordion-collapse collapse" aria-labelledby="faqHeadingTwo" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Yes — the core motion detection and tracking run locally using OpenCV and do not require internet or GPU. Optional detectors that require model downloads run locally as well.
+        </div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="faqHeadingThree">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faqThree" aria-expanded="false" aria-controls="faqThree">
+          Can I save video clips instead of images?
+        </button>
+      </h2>
+      <div id="faqThree" class="accordion-collapse collapse" aria-labelledby="faqHeadingThree" data-bs-parent="#faqAccordion">
+        <div class="accordion-body">
+          Currently the UI saves snapshots; I can add MP4 recording (start/stop) that stores clips on the server — tell me if you want that feature and I'll add endpoints and UI.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FINAL CTA ========== -->
+<section class="my-5 reveal">
+  <div class="final-cta">
+    <div style="flex:1">
+      <h4 class="mb-1">Ready to try it live?</h4>
+      <p class="muted mb-0">Open the dashboard to test tracking, save snapshots, and manage your captures.</p>
+    </div>
+    <div class="text-end">
+      <a class="btn cta-btn btn-lg" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+    </div>
+  </div>
+</section>
+
+<!-- cycling text script -->
+<script>
+  const cycleTexts = [
+    "Real-time Tracking",
+    "Follows Movement",
+    "AI-Powered Vision",
+    "Smooth Object Following"
+  ];
+  let idx = 0;
+  const el = document.getElementById('cycleText');
+  function cycleHeroText() {
+    if (!el) return;
+    el.style.opacity = 0;
+    setTimeout(() => {
+      idx = (idx + 1) % cycleTexts.length;
+      el.textContent = cycleTexts[idx];
+      el.style.opacity = 1;
+    }, 280);
+  }
+  setInterval(cycleHeroText, 2600);
+
+  // small enhancement: animate reveal class (in case IntersectionObserver is fast)
+  document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(() => {
+      document.querySelectorAll('.reveal').forEach((r, i) => {
+        setTimeout(() => r.classList.add('visible'), 80 * i);
+      });
+    }, 180);
+  });
+</script>
+
+{% endblock %}

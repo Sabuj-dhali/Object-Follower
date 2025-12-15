@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Object Follower{% endblock %}
+
+{% block content %}
+<style>
+  /* Dashboard styles */
+  .controls { gap: 10px; }
+  .btn-wide { min-width: 110px; }
+  .stream-card { border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.04); background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
+  .stream-preview { display: block; width: 100%; max-height: 480px; object-fit: cover; background: linear-gradient(90deg,#0b1020,#071028); }
+  .small-muted { font-size: .92rem; color: var(--muted); }
+
+  /* Recordings panel */
+  .recording-thumb { border-radius: 10px; width: 120px; height: 100px; object-fit: cover; flex: 0 0 120px; }
+  #recordingsList { word-break: break-word; max-height: 36vh; overflow-y: auto; padding-right: 6px; }
+
+  .rec-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    background: transparent;
+  }
+
+  /* Middle meta column must be allowed to shrink */
+  .rec-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1 1 0;      /* can grow and shrink */
+    min-width: 0;     /* critical to allow shrinking in flex layout */
+    overflow: hidden;
+  }
+
+  .rec-meta .file-name {
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+
+  .rec-meta .file-sub {
+    color: var(--muted);
+    font-size: 0.86rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rec-actions {
+    flex: 0 0 auto;   /* maintain width, don't force others to shrink more */
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .rec-actions .btn {
+    white-space: nowrap;
+  }
+
+  /* hover highlight */
+  .rec-row:hover {
+    background: rgba(255,255,255,0.01);
+  }
+
+  .no-records { color: var(--muted); text-align: center; padding: 1rem; }
+
+  /* small screens */
+  @media (max-width: 576px) {
+    .recording-thumb { flex: 0 0 88px; width: 88px; height: 72px; }
+    .rec-actions { gap: 6px; }
+    .btn-wide { min-width: 90px; }
+  }
+</style>
+
+<div class="row g-4">
+  <div class="col-lg-8 reveal">
+    <div class="stream-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <div>
+          <h5 class="mb-0">Live Preview</h5>
+          <small class="small-muted">Real-time video feed with object following overlay.</small>
+        </div>
+
+        <div class="text-end">
+          <span id="statusBadge" class="badge bg-secondary">Camera: Off</span>
+          <div class="mt-2 small-muted">Tracker: <span class="tracker-badge">{{ tracker_type }}</span></div>
+        </div>
+      </div>
+
+      <div class="ratio ratio-16x9" style="background:#000; border-radius:10px; overflow:hidden;">
+        <img id="videoStream" class="stream-preview" alt="Live camera preview">
+      </div>
+
+      <div class="d-flex flex-wrap align-items-center controls mt-3">
+        <button id="btnStart" class="btn btn-success btn-wide me-2">Start</button>
+        <button id="btnStop" class="btn btn-outline-danger btn-wide me-2" disabled>Stop</button>
+        <button id="btnSave" class="btn btn-outline-primary btn-wide me-2">Save</button>
+
+        <div class="me-2">
+          <select id="trackerSelect" class="form-select">
+            <option value="CSRT" {% if tracker_type == 'CSRT' %}selected{% endif %}>CSRT (accurate)</option>
+            <option value="KCF" {% if tracker_type == 'KCF' %}selected{% endif %}>KCF (fast)</option>
+          </select>
+        </div>
+
+        <div class="ms-auto text-end small-muted">
+          Tip: Use CSRT for robustness, KCF for low-latency demos.
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 reveal">
+      <div class="card p-3 glass">
+        <h6 class="mb-1">Session Info</h6>
+        <p class="small-muted mb-0">Click <strong>Save</strong> to capture the current frame to recordings. Use the recordings panel to download/delete captures.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 reveal">
+    <div class="card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="mb-0">Recordings</h6>
+        <small class="small-muted">Recent captures</small>
+      </div>
+
+      <div id="recordingsList" class="mt-2">
+        <!-- populated by JS -->
+        <div class="no-records">Loading recordings…</div>
+      </div>
+
+      <div class="mt-3 d-grid">
+        <button id="btnClearRecs" class="btn btn-outline-secondary">Clear All</button>
+      </div>
+    </div>
+
+    <div class="card p-3 mt-3">
+      <h6 class="mb-1">Quick Actions</h6>
+      <div class="d-grid gap-2 mt-2">
+        <a class="btn btn-outline-primary" href="{{ url_for('index') }}">Back to Home</a>
+        <a class="btn btn-outline-info" href="{{ url_for('about') }}">Project Info</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // createRecordingRow now builds elements matching the CSS above
+  function createRecordingRow(item) {
+    const wrap = document.createElement('div');
+    wrap.className = 'rec-row mb-2';
+
+    const img = document.createElement('img');
+    img.src = item.url;
+    img.className = 'recording-thumb';
+
+    const meta = document.createElement('div');
+    meta.className = 'rec-meta ms-2';
+
+    const name = document.createElement('div');
+    name.className = 'file-name';
+    name.textContent = item.filename;
+
+    const date = document.createElement('div');
+    date.className = 'file-sub';
+    // optional: parse date from filename if encoded, otherwise blank
+    date.textContent = '';
+
+    meta.appendChild(name);
+    meta.appendChild(date);
+
+    const actions = document.createElement('div');
+    actions.className = 'rec-actions';
+
+    const dl = document.createElement('button');
+    dl.className = 'btn btn-sm btn-outline-primary';
+    dl.textContent = 'Download';
+    dl.addEventListener('click', () => {
+      // Force navigation to download endpoint
+      window.location.href = item.url;
+    });
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-sm btn-outline-danger';
+    del.textContent = 'Delete';
+    del.addEventListener('click', async () => {
+      if (!confirm('Delete ' + item.filename + '?')) return;
+      try {
+        const res = await fetch('/recordings/delete/' + encodeURIComponent(item.filename), { method: 'DELETE' });
+        if (res.ok) {
+          loadRecordings();
+        } else {
+          alert('Failed to delete');
+        }
+      } catch (err) {
+        alert('Network error while deleting');
+      }
+    });
+
+    actions.appendChild(dl);
+    actions.appendChild(del);
+
+    // compose
+    wrap.appendChild(img);
+    wrap.appendChild(meta);
+    wrap.appendChild(actions);
+
+    return wrap;
+  }
+
+  async function loadRecordings() {
+    const container = document.getElementById('recordingsList');
+    container.innerHTML = '<div class="no-records">Loading recordings…</div>';
+    try {
+      const res = await fetch('/recordings');
+      if (!res.ok) throw new Error('failed to load');
+      const items = await res.json();
+      container.innerHTML = '';
+      if (!items || items.length === 0) {
+        container.innerHTML = '<div class="no-records">No recordings yet. Click Save to capture a frame.</div>';
+        return;
+      }
+      for (const it of items) {
+        container.appendChild(createRecordingRow(it));
+      }
+    } catch (err) {
+      container.innerHTML = '<div class="no-records">Failed to load recordings</div>';
+      console.error(err);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const btnSave = document.getElementById('btnSave');
+    const btnClear = document.getElementById('btnClearRecs');
+
+    if (btnSave) btnSave.addEventListener('click', async () => {
+      btnSave.disabled = true;
+      btnSave.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/save_frame', { method: 'POST' });
+        if (res.ok) {
+          await loadRecordings();
+        } else {
+          alert('Failed to save frame');
+        }
+      } catch (err) {
+        alert('Network error');
+      } finally {
+        btnSave.disabled = false;
+        btnSave.textContent = 'Save';
+      }
+    });
+
+    if (btnClear) btnClear.addEventListener('click', async () => {
+      if (!confirm('Clear all recordings?')) return;
+      try {
+        const res = await fetch('/recordings/clear', { method: 'POST' });
+        if (res.ok) loadRecordings();
+        else alert('Failed to clear recordings');
+      } catch (err) {
+        alert('Network error');
+      }
+    });
+
+    loadRecordings();
+  });
+</script>
+
+{% endblock %}

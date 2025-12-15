@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block title %}About — Object Follower{% endblock %}
+
+{% block content %}
+
+<style>
+  /* Hero */
+  .about-hero {
+    padding: 3rem 0;
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--accent), #4f9fff);
+    color: #fff;
+  }
+
+  .about-hero h1 {
+    font-weight: 800;
+    font-size: 2.4rem;
+  }
+
+  .about-hero p {
+    font-size: 1.1rem;
+    opacity: 0.95;
+  }
+
+  /* Info Cards */
+  .about-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 18px;
+    padding: 1.6rem;
+    transition: all .28s ease;
+  }
+
+  .about-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 30px rgba(2,6,23,0.15);
+  }
+
+  .icon-box {
+    width: 60px;
+    height: 60px;
+    background: var(--glass);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.7rem;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  /* Timeline */
+  .timeline-step {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 1.5rem;
+  }
+
+  .timeline-number {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timeline-content h6 {
+    font-weight: 700;
+  }
+
+  /* Images */
+  .about-img {
+    border-radius: 18px;
+    width: 100%;
+    height: 350px;
+    object-fit: cover;
+  }
+</style>
+
+
+<!-- HERO SECTION -->
+<section class="about-hero text-center reveal">
+  <h1>About the Object Follower Project</h1>
+  <p class="mt-2">A real-time AI motion tracking system built using OpenCV, Flask & modern web technologies.</p>
+</section>
+
+<!-- ABOUT CONTENT -->
+<section class="my-5">
+  <div class="row g-4">
+
+    <div class="col-lg-6 reveal">
+      <img src="{{ url_for('static', filename='images/hero-2.jpg') }}" class="about-img" alt="About project">
+    </div>
+
+    <div class="col-lg-6 reveal">
+      <h3 class="fw-bold mb-3">What is Object Follower?</h3>
+      <p class="muted">
+        The Object Follower is a real-time computer vision system designed to detect motion,
+        track objects, and visualize bounding boxes that follow movement. It combines
+        <strong>OpenCV tracking algorithms</strong> with a <strong>Flask web interface</strong>
+        to create an interactive, educational robotics-style project.
+      </p>
+
+      <p class="muted">
+        This project demonstrates how computers interpret motion, how trackers work,
+        and how AI-powered systems can follow dynamic targets.
+      </p>
+
+      <ul class="mt-3">
+        <li>🎯 Motion detection using background subtractor (MOG2)</li>
+        <li>⚡ Object tracking with CSRT or KCF trackers</li>
+        <li>🧠 Auto re-initialization when movement is detected</li>
+        <li>📡 Live MJPEG streaming through Flask</li>
+        <li>📱 Fully responsive UI with modern animations</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- HOW IT WORKS SECTION -->
+<section class="my-5 reveal">
+  <h3 class="fw-bold text-center mb-4">How It Works</h3>
+
+  <div class="row g-4">
+
+    <div class="col-md-4">
+      <div class="about-card h-100">
+        <div class="icon-box">🎥</div>
+        <h5 class="fw-bold">1. Capture Frames</h5>
+        <p class="muted">The camera feed is read continuously using a dedicated thread for stable performance.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="about-card h-100">
+        <div class="icon-box">👀</div>
+        <h5 class="fw-bold">2. Detect Motion</h5>
+        <p class="muted">The system analyzes each frame to identify movement using background subtraction.</p>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="about-card h-100">
+        <div class="icon-box">🎯</div>
+        <h5 class="fw-bold">3. Track Objects</h5>
+        <p class="muted">Once motion is detected, the system initializes a tracker (CSRT/KCF) to follow the object.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TIMELINE / WORKFLOW -->
+<section class="my-5 reveal">
+  <h3 class="fw-bold mb-4 text-center">Step-by-Step Workflow</h3>
+
+  <div class="timeline-step">
+    <div class="timeline-number">1</div>
+    <div class="timeline-content">
+      <h6>Motion is detected</h6>
+      <p class="muted">The system identifies the largest moving object in the frame.</p>
+    </div>
+  </div>
+
+  <div class="timeline-step">
+    <div class="timeline-number">2</div>
+    <div class="timeline-content">
+      <h6>Tracker initializes</h6>
+      <p class="muted">CSRT or KCF tracker locks onto the object and begins following it.</p>
+    </div>
+  </div>
+
+  <div class="timeline-step">
+    <div class="timeline-number">3</div>
+    <div class="timeline-content">
+      <h6>Real-time following</h6>
+      <p class="muted">Bounding boxes update every frame, creating a smooth follow effect.</p>
+    </div>
+  </div>
+
+  <div class="timeline-step">
+    <div class="timeline-number">4</div>
+    <div class="timeline-content">
+      <h6>Auto re-detection</h6>
+      <p class="muted">If the tracker loses the object, the system returns to motion detection mode.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FINAL CTA -->
+<section class="my-5 text-center reveal">
+  <h3 class="fw-bold">Ready to Experience the Object Follower?</h3>
+  <p class="muted mt-2">Visit the Dashboard to see real-time object tracking in action.</p>
+
+  <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg mt-3 px-4 py-2">
+    🚀 Open Dashboard
+  </a>
+</section>
+
+{% endblock %}

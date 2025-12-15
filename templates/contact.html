@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block title %}Contact — Object Follower{% endblock %}
+
+{% block content %}
+<style>
+  /* Contact page internal styles */
+  .contact-hero {
+    padding: 2.4rem;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(79,159,255,0.12), rgba(13,110,253,0.06));
+  }
+
+  .contact-card {
+    border-radius: 14px;
+    padding: 1.6rem;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .form-control:focus {
+    box-shadow: 0 6px 18px rgba(79,159,255,0.08);
+    border-color: var(--accent);
+  }
+
+  .contact-info {
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-radius: 12px;
+    padding: 1rem;
+  }
+
+  .contact-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--glass);
+    color: var(--accent);
+    font-size: 1.2rem;
+    margin-right: 12px;
+  }
+
+  .note {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 768px) {
+    .contact-hero { padding: 1.4rem; }
+  }
+</style>
+
+<div class="row g-4">
+  <div class="col-lg-8 reveal">
+    <div class="contact-card">
+      <div class="d-flex align-items-start gap-3 mb-3">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <h4 class="mb-1">Get in touch</h4>
+          <p class="note mb-0">Have questions, feedback, or ideas? Send a message and I'll respond as soon as possible.</p>
+        </div>
+      </div>
+
+      <form id="contactForm" class="row g-3">
+        <div class="col-md-6">
+          <label for="name" class="form-label small-muted">Your name</label>
+          <input type="text" class="form-control" id="name" placeholder="Sabuj Dhali" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="email" class="form-label small-muted">Email</label>
+          <input type="email" class="form-control" id="email" placeholder="you@example.com" required>
+        </div>
+
+        <div class="col-12">
+          <label for="subject" class="form-label small-muted">Subject</label>
+          <input type="text" class="form-control" id="subject" placeholder="Project question / Collaboration" required>
+        </div>
+
+        <div class="col-12">
+          <label for="message" class="form-label small-muted">Message</label>
+          <textarea id="message" rows="6" class="form-control" placeholder="Write your message..." required></textarea>
+        </div>
+
+        <div class="col-12 d-flex align-items-center gap-2">
+          <button id="btnSend" type="submit" class="btn btn-primary">Send Message</button>
+          <button id="btnClear" type="button" class="btn btn-outline-secondary">Clear</button>
+
+          <div class="ms-auto text-end small-muted">
+            <div>Prefer email? <a href="mailto:dsabuj080@gmail.com" class="accent">dsabuj080@gmail.com</a></div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div id="contactResult" class="mt-2" aria-live="polite"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4 reveal">
+    <div class="contact-info p-3">
+      <h6 class="mb-3 fw-bold">Contact Info</h6>
+
+      <div class="d-flex align-items-start mb-3">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="fw-bold">Phone</div>
+          <div class="small-muted">+91 7044896123</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-start mb-3">
+        <div class="contact-icon">📧</div>
+        <div>
+          <div class="fw-bold">Email</div>
+          <div class="small-muted">dsabuj080@gmail.com</div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-start">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="fw-bold">Location</div>
+          <div class="small-muted">India</div>
+        </div>
+      </div>
+
+      <hr class="my-3">
+
+      <h6 class="mb-2">Follow</h6>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-light btn-sm" href="#" role="button">GitHub</a>
+        <a class="btn btn-outline-light btn-sm" href="#" role="button">LinkedIn</a>
+        <a class="btn btn-outline-light btn-sm" href="#" role="button">YouTube</a>
+      </div>
+    </div>
+
+    <div class="card p-3 mt-3">
+      <h6 class="mb-1">Quick note</h6>
+      <p class="note mb-0">This form will attempt to POST to <code>/contact_submit</code>. If your server hasn't implemented a submit endpoint yet it will gracefully fall back to opening your default mail client so messages still go through.</p>
+    </div>
+  </div>
+</div>
+
+<!-- Inline JS: form handling with graceful fallback -->
+<script>
+  (function () {
+    const form = document.getElementById('contactForm');
+    const btnSend = document.getElementById('btnSend');
+    const btnClear = document.getElementById('btnClear');
+    const result = document.getElementById('contactResult');
+
+    // small toast-like helper (local)
+    function uiNotify(text, type = 'info') {
+      result.innerHTML = `<div class="alert alert-${type} p-2 m-0">${text}</div>`;
+      setTimeout(() => { if (result) result.innerHTML = ''; }, 6000);
+    }
+
+    function validate() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subj = document.getElementById('subject').value.trim();
+      const msg = document.getElementById('message').value.trim();
+      if (!name || !email || !subj || !msg) {
+        uiNotify('Please fill all fields before sending.', 'warning');
+        return false;
+      }
+      // basic email check
+      const re = /\S+@\S+\.\S+/;
+      if (!re.test(email)) {
+        uiNotify('Please enter a valid email address.', 'warning');
+        return false;
+      }
+      return true;
+    }
+
+    btnClear.addEventListener('click', () => {
+      form.reset();
+      uiNotify('Form cleared', 'secondary');
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!validate()) return;
+
+      btnSend.disabled = true;
+      btnSend.textContent = 'Sending…';
+
+      const payload = {
+        name: document.getElementById('name').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        subject: document.getElementById('subject').value.trim(),
+        message: document.getElementById('message').value.trim()
+      };
+
+      // try to POST to server endpoint first
+      try {
+        const res = await fetch('/contact_submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          uiNotify('Message sent successfully. Thank you!', 'success');
+          form.reset();
+        } else {
+          // fallback to mailto if server returns error
+          uiNotify('Server did not accept message — opening email client as fallback.', 'warning');
+          fallbackMail(payload);
+        }
+      } catch (err) {
+        // network error or endpoint not present -> fallback
+        uiNotify('Unable to reach server — opening email client as fallback.', 'warning');
+        fallbackMail(payload);
+      } finally {
+        btnSend.disabled = false;
+        btnSend.textContent = 'Send Message';
+      }
+    });
+
+    // Fallback: open mail client with pre-filled content
+    function fallbackMail(payload) {
+      const subject = encodeURIComponent(`[ObjectFollower] ${payload.subject}`);
+      const body = encodeURIComponent(`Name: ${payload.name}\nEmail: ${payload.email}\n\n${payload.message}`);
+      window.location.href = `mailto:dsabuj080@gmail.com?subject=${subject}&body=${body}`;
+    }
+  })();
+</script>
+
+{% endblock %}
